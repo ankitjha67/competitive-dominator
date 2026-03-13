@@ -1,141 +1,134 @@
-# Challenge Taxonomy
+# Challenge Taxonomy & Strategy Matrix
 
-Classify every challenge into one or more of these categories to determine strategy, agents, and tools.
+Classify every challenge into one or more categories. This determines agent deployment,
+solution patterns, and time allocation.
 
 ## Category 1: Algorithmic / Competitive Programming
 
-**Platforms:** Codeforces, LeetCode, HackerRank, AtCoder, USACO, ICPC, Google Code Jam, Meta Hacker Cup
-**Characteristics:** Strict time/memory limits, hidden test cases, exact output format, single-file solutions
-**Key Success Factors:** Algorithm selection, time complexity analysis, edge case handling, fast I/O
-**Primary Agents:** Solution Architect, Lead Developer, Test Engineer, Performance Engineer
-**Languages:** C++, Python, Java, Rust (prefer C++ for speed-critical)
+**Platforms:** Codeforces, LeetCode, HackerRank, AtCoder, USACO, ICPC, Google Code Jam
+**Characteristics:** Strict time/memory limits, hidden test cases, exact output format
+**Primary Agents:** Architect, Developer, Tester, Performance
+**Languages:** C++ (speed-critical), Python (prototyping), Java (safe middle ground)
 
-### Sub-types:
-- **Graph Problems** — BFS/DFS, shortest paths, MST, network flow, topological sort
-- **Dynamic Programming** — Memoization, tabulation, bitmask DP, digit DP, tree DP
-- **Greedy** — Interval scheduling, Huffman, activity selection
-- **Data Structures** — Segment trees, BITs, tries, union-find, balanced BSTs
-- **Math/Number Theory** — Primes, modular arithmetic, combinatorics, geometry
-- **String** — KMP, Z-algorithm, suffix arrays, Aho-Corasick, hashing
-- **Simulation / Ad-hoc** — Follow the spec exactly, careful implementation
+### Sub-Types & Strategies:
+```
+GRAPH: BFS/DFS, Dijkstra, Floyd-Warshall, MST, network flow, topological sort
+  → Always check: Connected? Directed? Weighted? Negative edges? Cycles?
 
-### Strategy:
-1. Identify the problem type from constraints (N ≤ 10^6 suggests O(N log N))
-2. Write brute force first, verify with samples, then optimize
-3. Always handle edge cases: N=0, N=1, negative numbers, overflow
-4. Use fast I/O in C++ (`ios_base::sync_with_stdio(false); cin.tie(NULL)`)
+DYNAMIC PROGRAMMING: Memoization, tabulation, bitmask DP, digit DP, tree DP
+  → Define state clearly. Draw the transition. Check base cases.
+  → If state space too large: Can you reduce dimensions? Rolling array?
 
----
+GREEDY: Interval scheduling, Huffman, activity selection
+  → PROVE it's correct (exchange argument). Greedy feels right but often isn't.
+
+DATA STRUCTURES: Segment trees, BITs, tries, union-find, balanced BSTs
+  → Know when each is needed. Overkill = slower implementation = more bugs.
+
+MATH: Primes, modular arithmetic, combinatorics, geometry
+  → Integer overflow is the #1 bug. Use long long from the start.
+  → Modular inverse for division under MOD.
+
+STRING: KMP, Z-algorithm, suffix arrays, hashing
+  → Hashing is usually simpler and sufficient for competition use.
+
+BINARY SEARCH ON ANSWER: "Minimize the maximum" / "Maximize the minimum"
+  → If you can verify a candidate answer in O(N) or O(N log N), binary search it.
+```
 
 ## Category 2: Data Science / ML Competitions
 
-**Platforms:** Kaggle, DrivenData, Zindi, AIcrowd, Analytics Vidhya, ML contests at conferences
-**Characteristics:** Scored on a metric (RMSE, AUC, F1, etc.), public/private leaderboard split
-**Key Success Factors:** Feature engineering, model selection, ensembling, avoiding overfitting
-**Primary Agents:** Data Scientist, ML Engineer, Lead Developer, Test Engineer
-**Languages:** Python (dominant), R (rare), Julia (niche)
+**Platforms:** Kaggle, DrivenData, Zindi, AIcrowd
+**Characteristics:** Scored on metric, public/private leaderboard split
+**Primary Agents:** Data Scientist, ML Engineer, Developer, Tester
+**Languages:** Python (dominant)
 
-### Sub-types:
-- **Tabular** — Feature engineering is king, gradient boosting (XGBoost/LightGBM/CatBoost) dominates
-- **Computer Vision** — Transfer learning, data augmentation, CNNs, Vision Transformers
-- **NLP** — Transformer fine-tuning, prompt engineering, text preprocessing
-- **Time Series** — Lag features, rolling stats, ARIMA, Prophet, temporal validation
-- **Reinforcement Learning** — Environment understanding, reward shaping, policy optimization
-- **Generative** — GANs, diffusion models, quality metrics
-- **Recommendation** — Collaborative filtering, content-based, hybrid approaches
+### Strategy Timeline:
+```
+Week 1: EDA → CV scheme → simple baseline → understand metric
+Week 2: Feature engineering sprint (biggest lever in most competitions)
+Week 3: Model tuning, architecture search, stacking
+Week 4: Final ensemble, threshold optimization, submission sanity
+```
 
-### Strategy:
-1. EDA first — understand distributions, missing values, target balance
-2. Create a robust cross-validation scheme matching the competition metric
-3. Start simple (logistic regression / LightGBM), establish baseline
-4. Feature engineering is usually worth more than model complexity
-5. Ensemble top models for final submission
-6. Trust CV over public leaderboard (avoid leaderboard overfitting)
-
----
+### Key Principle:
+**Trust your CV. The public leaderboard is a trap.**
+- If your CV improves but LB doesn't → trust CV (LB sample is small)
+- If LB improves but CV doesn't → you're overfitting to LB (danger)
+- Select final submissions: 1 safe (best CV), 1 risky (best LB)
 
 ## Category 3: Hackathons / Build Challenges
 
-**Platforms:** DevPost, MLH, company-sponsored hackathons, buildathons
-**Characteristics:** Build a working product, judged on multiple criteria (innovation, execution, impact, presentation)
-**Key Success Factors:** Idea, demo quality, technical execution, pitch/documentation
-**Primary Agents:** ALL agents activated — this is a full product build
-**Languages:** Whatever best fits the problem
-
-### Sub-types:
-- **API/Backend** — Build an API or service
-- **Full-Stack Web** — Complete web application
-- **Mobile** — iOS/Android/cross-platform app
-- **AI-Powered** — LLM/ML integrated application
-- **Hardware/IoT** — Physical computing (rare in pure coding challenges)
-- **Data Visualization** — Dashboard, interactive storytelling
-- **Open Innovation** — Solve a real-world problem with any approach
+**Platforms:** DevPost, MLH, company hackathons
+**Characteristics:** Build a working product, judged on multiple criteria
+**Primary Agents:** ALL — this is a full product sprint
+**Time Allocation:** Understand criteria → Build MVP → Polish demo → Great README
 
 ### Strategy:
-1. UNDERSTAND THE JUDGING CRITERIA — allocate effort proportionally
-2. Build the most impressive demo possible in the time available
-3. Use existing libraries/APIs/services aggressively — don't reinvent wheels
-4. The pitch/README is as important as the code
-5. Show business impact and real-world applicability
-6. Deploy it live if at all possible — judges love clicking a URL
+```
+HOUR 0-1: Understand judging criteria. Allocate effort proportionally.
+  If Innovation=30%, Execution=30%, Impact=20%, Demo=20%:
+  → Spend 30% of time on novel approach, 30% on solid code, etc.
 
----
+HOUR 1-4: Build the core feature that demonstrates the idea.
+  Ship the SMALLEST thing that proves the concept works.
+  Use existing libraries aggressively — don't reinvent wheels.
+
+HOUR 4-8: Polish, edge cases, documentation.
+  A polished demo of a simple feature > a broken demo of a complex one.
+  Pre-load demo data so judges see value IMMEDIATELY on launch.
+
+LAST 30 MIN: Test the live deployment. Record a backup demo video.
+  If the live demo crashes during judging, a video saves you.
+```
 
 ## Category 4: Capture The Flag (CTF)
 
-**Platforms:** CTFtime, PicoCTF, HackTheBox, TryHackMe
+**Platforms:** CTFtime, PicoCTF, HackTheBox
 **Characteristics:** Find hidden flags, security/crypto/forensics focused
-**Key Success Factors:** Breadth of security knowledge, tooling, lateral thinking
-**Primary Agents:** Security Auditor, Lead Developer, Risk Manager
-**Languages:** Python (scripting), C (binary exploitation), various
-
-### Sub-types:
-- **Web** — XSS, SQLi, SSRF, authentication bypass
-- **Crypto** — Classical and modern cryptanalysis
-- **Reverse Engineering** — Binary analysis, decompilation
-- **Forensics** — File carving, memory analysis, network capture
-- **Pwn** — Buffer overflows, ROP chains, heap exploitation
-- **OSINT** — Open-source intelligence gathering
-
----
-
-## Category 5: Real-World / Industry Challenges
-
-**Platforms:** Company-hosted challenges, government RFPs, innovation contests
-**Characteristics:** Business problem framing, often multi-disciplinary, may require domain expertise
-**Key Success Factors:** Understanding the domain, practical feasibility, scalability, presentation
-**Primary Agents:** All agents, with emphasis on CPM, Architect, Technical Writer
-**Languages:** Varies by domain
+**Primary Agents:** Security, Developer, Risk Manager
+**Languages:** Python (scripting), C (binary exploitation)
 
 ### Strategy:
-1. Deeply understand the industry domain and stakeholders
-2. Solve the BUSINESS problem, not just the technical one
-3. Consider deployment, maintenance, and operational aspects
-4. Document assumptions, limitations, and next steps
-5. Show cost-benefit analysis when applicable
-6. Address compliance, privacy, and ethical considerations
+```
+WEB: Check robots.txt, source code, cookies, headers, common CMS vulnerabilities
+CRYPTO: Identify the cipher type first (frequency analysis, known-plaintext)
+REVERSE: strings, ltrace, strace, Ghidra/IDA for decompilation
+FORENSICS: file, binwalk, exiftool, Wireshark, volatility
+PWN: checksec first, find the vulnerability class, exploit step by step
+OSINT: Google dorking, reverse image search, social media, WHOIS
+```
 
----
-
-## Category 6: LLM / AI Agent Challenges
+## Category 5: LLM / AI Agent Challenges
 
 **Platforms:** Various, increasingly common
-**Characteristics:** Build with AI/LLM capabilities, prompt engineering, agent workflows
-**Key Success Factors:** Prompt design, RAG implementation, evaluation, cost optimization
-**Primary Agents:** ML Engineer, Solution Architect, Lead Developer, Test Engineer
-**Languages:** Python, TypeScript
-
-### Sub-types:
-- **Prompt Engineering** — Optimize prompts for specific tasks
-- **RAG Systems** — Retrieval-augmented generation pipelines
-- **Agent Workflows** — Multi-step autonomous agents
-- **Fine-Tuning** — Adapt models to specific domains
-- **Evaluation** — Build evaluation frameworks for AI systems
+**Characteristics:** Build with LLM capabilities, prompt engineering, agent workflows
+**Primary Agents:** ML Engineer, Architect, Developer, Tester
 
 ### Strategy:
-1. Start with the best model available, optimize later
-2. Use structured outputs (JSON mode) for reliable parsing
-3. Implement robust error handling for API failures
-4. Build evaluation metrics specific to the task
-5. Consider cost per inference in the solution design
-6. Use caching and batching where possible
+```
+1. Start with best available model, optimize cost later
+2. Structured output (JSON mode) for reliable parsing
+3. Chain-of-thought for complex reasoning tasks
+4. RAG for grounding in specific data (never trust LLM memory alone)
+5. Robust error handling for API failures (retry with exponential backoff)
+6. Build evaluation metrics for LLM outputs (automated scoring)
+7. Cache responses aggressively (same input → same output = free)
+8. Never hardcode prompts in production — use config/template files
+```
+
+## Category 6: Real-World / Industry Challenges
+
+**Platforms:** Company challenges, government RFPs, innovation contests
+**Characteristics:** Business problem framing, multi-disciplinary
+**Primary Agents:** All, emphasis on CPM, Architect, Writer
+
+### Strategy:
+```
+1. Solve the BUSINESS problem, not just the technical one
+2. Show practical feasibility and scalability
+3. Address deployment, maintenance, and cost
+4. Document assumptions, limitations, next steps (honesty impresses judges)
+5. Cost-benefit analysis when applicable
+6. Show domain understanding (research the industry before building)
+```

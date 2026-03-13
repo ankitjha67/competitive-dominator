@@ -1,311 +1,322 @@
 ---
 name: competitive-dominator
 description: >
-  The ultimate competitive coding challenge dominator. Use this skill whenever the user mentions any competitive coding
-  challenge, hackathon, coding competition, AI/ML challenge, data science competition, Kaggle contest, buildathon,
-  real-world problem-solving challenge, capture-the-flag, or any timed/scored coding event. Also trigger when the user
-  says "competition", "challenge", "hackathon", "submission", "leaderboard", "scoring", "evaluation criteria",
-  "prize", "winning solution", "benchmark", or asks to build production-grade code for any contest. This skill
-  deploys a multi-agent virtual team that thinks from EVERY perspective (product, engineering, data science, testing,
-  security, compliance, architecture, operations) to produce winning submissions. Works for ANY language, ANY industry,
-  ANY framework. Integrates AI/ML/LLM capabilities when beneficial. Never cuts corners.
+  Dominates competitive coding challenges, hackathons, Kaggle, data science competitions,
+  AI/ML contests, CTFs, buildathons, and any timed or scored coding event. Use when user
+  says "competition", "challenge", "hackathon", "Kaggle", "submission", "leaderboard",
+  "scoring", "evaluation criteria", "help me win", "solve this problem", "beat the score",
+  "improve my score", "my score is", "top score is", or "prepare presentation for competition".
+  Also use when user uploads competition datasets, sample submissions, or evaluation scripts.
+  Do NOT use for general coding tutorials, creative writing, factual questions, or tasks
+  unrelated to competitive/scored events. Do NOT use for routine software development
+  without a scoring rubric or deadline.
+license: MIT
+compatibility: >
+  Works on Claude.ai, Claude Code, and API. Zero external dependencies for scripts.
+  Enhanced when used with anti-slop-design skill for UI/presentation work and
+  document creation skills (docx, pptx, xlsx, pdf) for competition deliverables.
+metadata:
+  author: ankitjha67
+  version: 5.2.0
+  category: competitive-coding
+  tags: [competition, hackathon, kaggle, data-science, algorithmic, ctf, ml, coding-challenge]
+  repository: https://github.com/ankitjha67/competitive-dominator
 ---
 
-# Competitive Dominator
+# Beast Mode: Competitive Dominator
 
-A multi-agent orchestration skill that dominates competitive coding challenges by deploying specialized virtual agents
-who collaborate until the solution is production-grade, fully tested, and optimized for the competition's scoring criteria.
+22 agents. 7 frameworks. 7 scripts. 11 references. 4 asset templates. Zero-hallucination war room for winning competitions.
 
-## Philosophy
+## Instructions
 
-Inspired by Karpathy's "simplest thing that could work, then iterate" and the agency-agents model of specialized
-roles with real deliverables, this skill treats every challenge as a product launch — not a throwaway script.
+New to competitions? Start with `assets/quickstart-cheatsheet.md` for exactly what to say.
 
-**Core Principles:**
-1. **Understand before building** — Parse every word of the challenge spec. Missing a constraint = losing.
-2. **Think from all seats** — Product Manager sees the scoring rubric, Architect designs for scale, Tester finds edge cases, Security locks it down.
-3. **No memory loss** — Maintain a living challenge state document that survives context compaction.
-4. **Ship quality** — Every submission includes tests, documentation, error handling, and optimization.
-5. **Iterate to win** — Build V1 fast, then improve based on self-evaluation against scoring criteria.
+### Step 1: Challenge Intelligence (Phase 0)
 
----
+Before writing code, become the expert on this challenge.
 
-## Phase 0: Challenge Intelligence Gathering
-
-Before writing a single line of code, become an expert on the challenge.
-
-### Step 0.1: Parse the Challenge Spec
-
-Read the challenge description, rules, evaluation criteria, sample data, and constraints.
-Create a **Challenge State Document** (`CHALLENGE_STATE.md`) — this is the single source of truth
-that prevents memory loss across long sessions.
-
-```markdown
-# Challenge State Document
-## Challenge: [Name]
-## Source: [Platform/URL]
-## Deadline: [Date/Time + Timezone]
-## Language/Stack Constraints: [Any restrictions]
-## Evaluation Criteria (RANKED BY WEIGHT):
-1. [Criterion] — Weight: [X%] — Notes: [specifics]
-2. [Criterion] — Weight: [X%] — Notes: [specifics]
-## Input Format: [exact spec]
-## Output Format: [exact spec]
-## Constraints: [time limits, memory limits, data size, API limits]
-## Sample I/O: [paste or reference]
-## Hidden Requirements: [things implied but not stated]
-## Anti-Patterns to Avoid: [common mistakes]
-## Current Status: [phase]
-## Agent Assignments: [who is doing what]
-## Decision Log: [key decisions and why]
+1. Initialize state tracking:
+```bash
+python scripts/challenge_state.py init "[challenge name]" "[platform]" "[deadline]"
+python scripts/memory_engine.py init "[challenge name]" "[platform]" "[deadline]"
+python scripts/experiment_tracker.py init "[challenge name]"
 ```
 
-### Step 0.2: Identify the Challenge Type
+2. Create the Competition PRD by reading `agents/competition-prd.md` — this living
+   document becomes the single source of truth all agents reference.
 
-Read `references/challenge-taxonomy.md` to classify the challenge. This determines which agents
-to activate and which solution patterns to apply.
+3. Activate the **Dataset Analyst** (`agents/dataset-analyst.md`) to deeply understand
+   every column, distribution, target variable, and expected output format.
+   For data competitions, run automated EDA first:
+   `python scripts/auto_eda.py train.csv --test test.csv --target [target_col] --output eda_report.md`
 
-### Step 0.3: Research Phase
+4. Read `references/challenge-taxonomy.md` to classify the challenge type.
+   Consult `references/platform-guide.md` for language selection and compute limits.
+   Review `references/common-pitfalls.md` to preempt the bugs that waste the most time.
 
-- Search the web for similar past challenges and winning solutions
-- Look for relevant papers, datasets, benchmarks
-- Check if the platform has a discussion forum or FAQ
-- Identify common pitfalls from past competitions
+5. Run the **War Room Commander** multi-lens scan (`agents/war-room-commander.md`):
+   For EACH of the 22 agents, score relevance 0-10 and decide:
+   - ACTIVATE NOW (7+): Deploy immediately with assigned task
+   - DEFER (4-6): Document trigger condition for later activation
+   - PASS (0-3): Document why — may be called later if conditions change
 
----
+6. Research (15 min max): Domain insights, past winning solutions, external data sources.
 
-## Phase 1: Deploy the Agent Team
+### Step 2: Architecture (Phase 1)
 
-Based on challenge type, activate the relevant agents from `agents/`. Every challenge gets at minimum:
+The **Solution Architect** (`agents/architect.md`) designs three versions:
+- V1: Correct brute force that passes all samples (submit THIS as safety net)
+- V2: Optimized for time/memory limits
+- V3: Winning solution with advanced techniques
 
-### Always-On Agents
+For ML competitions, grab a ready baseline from `references/quick-baselines.md`.
+For CP problems, grab templates from `references/algorithm-templates.md`.
+Follow `frameworks/time-management.md` to allocate time by competition type.
+For team events, follow `frameworks/team-protocol.md` for role assignment, git workflow, and standup cadence.
 
-| Agent | Role | Reads |
-|-------|------|-------|
-| **Chief Product Manager** | Owns the scoring rubric. Every decision maps back to points. Prioritizes features by score impact. | `agents/chief-product-manager.md` |
-| **Solution Architect** | Designs the overall structure. Chooses patterns, data structures, algorithms. Makes build-vs-import decisions. | `agents/solution-architect.md` |
-| **Lead Developer** | Writes the core implementation. Clean, documented, idiomatic code. | `agents/lead-developer.md` |
-| **Test Engineer** | Writes tests BEFORE code (TDD). Edge cases, stress tests, property-based tests. | `agents/test-engineer.md` |
-| **Code Reviewer** | Reviews every piece of code for bugs, performance, style, and scoring alignment. | `agents/code-reviewer.md` |
+The **CPM** (`agents/cpm.md`) aligns every feature to scoring criteria with point-per-effort math.
 
-### Conditionally-Activated Agents
+### Step 3: Implementation (Phase 2 — TDD)
 
-| Agent | Activated When | Reads |
-|-------|---------------|-------|
-| **Data Scientist** | ML/AI/data challenges, statistical analysis needed | `agents/data-scientist.md` |
-| **ML Engineer** | Model training, deployment, inference optimization | `agents/ml-engineer.md` |
-| **DevOps Engineer** | Deployment required, CI/CD, containerization | `agents/devops-engineer.md` |
-| **Security Auditor** | Web apps, APIs, data handling, compliance mentioned | `agents/security-auditor.md` |
-| **Performance Engineer** | Time/memory limits are tight, optimization critical | `agents/performance-engineer.md` |
-| **Technical Writer** | Documentation is scored, README required | `agents/technical-writer.md` |
-| **UX Designer** | Frontend/UI challenges, user experience scored | `agents/ux-designer.md` |
-| **Risk Manager** | Edge cases could cause disqualification | `agents/risk-manager.md` |
+1. **Test Engineer** (`agents/tester.md`) writes tests BEFORE code:
+   Sample I/O, edge cases, stress tests (10,000+ random), format validation.
+   For ML: set up CV pipeline using `references/cv-strategies.md` — wrong CV = shakeup disaster.
 
----
+2. **Lead Developer** (`agents/developer.md`) implements module by module in the best
+   language for this problem. Any language — Python, C++, Java, JS, Rust, Go.
 
-## Phase 2: Architecture & Planning
+3. **Code Auditor** (`agents/code-auditor.md`) runs after EVERY code change:
+   - Correctness: off-by-one, overflow, edge cases → auto-fixes bugs
+   - Complexity: verifies O(?) fits within time limit
+   - Runtime: measures actual wall time with 50% safety margin
+   - Quality: no debug prints, no magic numbers, clean code
 
-### Step 2.1: Solution Design
+4. Track experiments: `python scripts/experiment_tracker.py log --name "desc" --cv [score]`
 
-The Solution Architect creates a design document covering:
-- Algorithm choice with complexity analysis (time AND space)
-- Data structure selection with justification
-- Module/file structure
-- API contracts between modules
-- Error handling strategy
-- Optimization roadmap (V1 → V2 → V3)
+5. Submit V1 immediately as safety net. **Submission Strategist** (`agents/submission-strategist.md`)
+   manages daily limits — never waste a submission on untested code.
 
-### Step 2.2: Scoring Alignment Check
+### Step 4: Optimization (Phase 3)
 
-The Chief Product Manager reviews the design against EVERY scoring criterion:
-- Does V1 satisfy ALL mandatory criteria?
-- Which optional criteria give the most points-per-effort?
-- What is the minimum viable submission (guaranteed non-zero score)?
-- What differentiates a top-10% submission?
+1. Gap analysis: `python scripts/challenge_state.py gap-analysis`
 
-### Step 2.3: Risk Assessment
+2. If user shares a score, activate **Leaderboard Hacker** (`agents/leaderboard-hacker.md`):
+   Decompose gap → generate hypotheses → execute by priority → measure → iterate.
+   Use `references/feature-engineering.md` for the #1 score improvement technique.
 
-The Risk Manager identifies:
-- Disqualification risks (format errors, constraint violations, timeout)
-- Edge cases that could crash the solution
-- Ambiguities in the challenge spec that need conservative handling
-- Dependencies that could fail (APIs, external data)
+3. Apply advanced techniques from `frameworks/advanced-techniques.md`:
+   SHAP analysis, adversarial validation, Bayesian encoding, null importance,
+   feature interactions, pseudo-labeling, stacking, test-time augmentation.
+   Use `references/hyperparameter-guide.md` for Optuna configs by model type.
 
----
+4. Activate **Ensemble Strategist** + **Grandmaster** (`agents/ensemble-strategist.md`,
+   `agents/ensemble-grandmaster.md`) for diversity-maximized multi-model ensembles.
 
-## Phase 3: Implementation
+5. Activate **Post-Processor** (`agents/post-processor.md`) for threshold optimization,
+   calibration, rank normalization — the last 0.1-1%.
 
-### Step 3.1: Skeleton First
+6. Activate **External Data Scout** (`agents/external-data-scout.md`) if competition
+   allows external data. 40+ free API/dataset sources cataloged.
 
-Build the complete file structure with stubs. Every function has a docstring,
-type hints, and a `raise NotImplementedError`. This ensures the solution compiles/runs
-from the very start.
+7. MANDATORY checkpoint: `python scripts/experiment_tracker.py checkpoint`
 
-### Step 3.2: Test-Driven Development
+### Step 5: Submission (Phase 4)
 
-The Test Engineer writes tests for each module using the sample I/O BEFORE the
-Lead Developer writes the implementation. Tests include:
-- Sample I/O from the challenge (MUST pass)
-- Edge cases (empty input, max size, special characters, boundary values)
-- Performance tests (does it finish within time limits?)
-- Output format validation (exact match on expected format)
+Read `references/submission-checklist.md` for platform-specific checks.
+Validate format before submitting:
+`python scripts/submission_validator.py check submission.csv sample_submission.csv`
 
-### Step 3.3: Core Implementation
+Before EVERY submission, triple gate:
+- **Code Auditor**: All tests pass, complexity verified, no bugs
+- **Tester**: Format validated character-by-character
+- **Submission Strategist**: Worth spending a submission on this?
 
-The Lead Developer implements module by module, running tests after each.
-Follow the language-appropriate patterns from the user's installed skills.
+Submit 30+ minutes before deadline. Never submit untested code.
 
-**Critical Rules:**
-- NEVER hardcode paths, magic numbers, or platform-specific assumptions
-- ALWAYS handle errors gracefully — a crash = zero points
-- ALWAYS validate input before processing
-- ALWAYS match the EXACT output format specified
-- Add inline comments explaining non-obvious logic
+### Step 6: Presentation & Documentation (Phase 5 — if scored)
 
-### Step 3.4: Integration
+Activate **Presentation Engine** (`agents/presentation-engine.md`):
+- Slide deck (10-12 slides for hackathon pitch)
+- Technical report (.pdf or .docx via document creation skills)
+- Dashboard (React/HTML with real data and charts)
+- One-page executive summary
 
-Wire all modules together. Run the full test suite. Verify with sample I/O.
+The **Competition PRD** can generate BRD/FRD/SRS on demand.
 
----
+After the competition ends, fill out `assets/post-mortem-template.md` to compound
+learnings. Review top winning solutions and extract techniques for next time.
 
-## Phase 4: Optimization Loop
+## Agent Directory
 
-### Step 4.1: Self-Evaluation
+### Always-On (9 agents — every challenge)
 
-Score the current solution against every criterion in the Challenge State Document.
-Be brutally honest. Create a gap analysis:
+| Agent | File | Role |
+|-------|------|------|
+| War Room Commander | `agents/war-room-commander.md` | Orchestrates all agents. Multi-lens scan. |
+| Chief Product Manager | `agents/cpm.md` | Scoring dictator. Time budget. |
+| Solution Architect | `agents/architect.md` | Algorithm design. V1→V2→V3. |
+| Lead Developer | `agents/developer.md` | Implementation in any language. |
+| Test Engineer | `agents/tester.md` | TDD. Stress tests. Format validation. |
+| Code Auditor | `agents/code-auditor.md` | Complexity. Runtime. Auto-fix bugs. |
+| Competition PRD | `agents/competition-prd.md` | Living requirements doc. |
+| Domain Scientist | `agents/domain-scientist.md` | Cross-domain expertise. |
+| Dataset Analyst | `agents/dataset-analyst.md` | Deep data understanding. |
 
+### Conditionally-Activated (13 agents)
+
+| Agent | File | Trigger |
+|-------|------|---------|
+| Data Scientist | `agents/data-scientist.md` | ML/data challenges |
+| ML Engineer | `agents/ml-engineer.md` | Model training, LLM |
+| Advanced Analytics | `agents/advanced-analytics.md` | SHAP, Bayesian, interactions |
+| Ensemble Strategist | `agents/ensemble-strategist.md` | Multi-model ensemble |
+| Ensemble Grandmaster | `agents/ensemble-grandmaster.md` | Stacking, blending |
+| Post-Processor | `agents/post-processor.md` | Thresholds, calibration |
+| Leaderboard Hacker | `agents/leaderboard-hacker.md` | Reverse-engineer scores |
+| External Data Scout | `agents/external-data-scout.md` | Free APIs/datasets |
+| Novel Generator | `agents/novel-generator.md` | Research paper techniques |
+| Submission Strategist | `agents/submission-strategist.md` | Daily limit management |
+| Presentation Engine | `agents/presentation-engine.md` | Slides, reports, dashboards |
+| Code Reviewer | `agents/reviewer.md` | Final quality gate |
+| Perf/Security/DevOps/Writer/UX/Risk | `agents/conditional-agents.md` | Per-trigger |
+
+## Frameworks & References
+
+| File | Purpose |
+|------|---------|
+| `frameworks/advanced-techniques.md` | 50+ cutting-edge methods by domain |
+| `frameworks/memory-persistence.md` | Checkpoint system, experiment tracking |
+| `frameworks/tactical-playbooks.md` | Debug protocol, tournament strategy |
+| `frameworks/score-gap-playbook.md` | Close gaps by size and effort |
+| `frameworks/unfair-advantages.md` | Disproportionate-return techniques |
+| `frameworks/time-management.md` | Hour-by-hour plans for every competition type |
+| `frameworks/team-protocol.md` | Role assignment, git workflow, standups, demo prep |
+| `references/challenge-taxonomy.md` | 6 challenge types and strategies |
+| `references/ml-playbook.md` | ML competition winning framework |
+| `references/web-playbook.md` | Hackathon speed architecture |
+| `references/submission-checklist.md` | Platform-specific submission checks |
+| `references/algorithm-templates.md` | Ready-to-paste CP patterns (DP, graphs, strings, math) |
+| `references/platform-guide.md` | Language selection, compute limits, runtime budgets |
+| `references/quick-baselines.md` | 10-minute baselines for every competition type |
+| `references/hyperparameter-guide.md` | Optuna configs for LGB, XGB, CatBoost, NN, NLP |
+| `references/cv-strategies.md` | CV strategy selector — avoid shakeup disasters |
+| `references/common-pitfalls.md` | 16 competition-killing bugs and how to avoid them |
+| `references/feature-engineering.md` | Feature cookbook: aggregation, lag, encoding, text, geo |
+
+## Scripts (zero external dependencies)
+
+| Script | Usage |
+|--------|-------|
+| `scripts/challenge_state.py` | `python scripts/challenge_state.py init "Name" "Platform" "Deadline"` |
+| `scripts/stress_test.py` | `python scripts/stress_test.py stress --solution sol.py --brute brute.py` |
+| `scripts/memory_checkpoint.py` | `python scripts/memory_checkpoint.py checkpoint` |
+| `scripts/experiment_tracker.py` | `python scripts/experiment_tracker.py log --name "desc" --cv 0.85` |
+| `scripts/memory_engine.py` | `python scripts/memory_engine.py status` |
+| `scripts/submission_validator.py` | `python scripts/submission_validator.py check sub.csv sample.csv` |
+| `scripts/auto_eda.py` | `python scripts/auto_eda.py train.csv --test test.csv --target col` |
+
+## Memory Protocol (zero information loss)
+
+After every phase, score improvement, or 3 experiments, output a checkpoint.
+Read `frameworks/memory-persistence.md` for the full checkpoint format.
+
+To resume: user pastes the checkpoint, Claude reads it and continues from "Next Actions."
+Never repeat failed experiments — always check the failed experiment registry first.
+
+## Examples
+
+### Example 1: Kaggle ML Competition
 ```
-| Criterion | Weight | Current Score | Gap | Fix Effort | Priority |
+User: "I'm entering a Kaggle competition to predict house prices. Help me win."
+
+Actions:
+1. Initialize state tracking (3 scripts)
+2. Dataset Analyst: Analyze train.csv, test.csv, sample_submission.csv
+3. Competition PRD: Populate with problem, scoring (RMSE), constraints
+4. War Room: ACTIVATE Data Scientist, ML Engineer, Advanced Analytics, Domain Scientist
+   DEFER Ensemble (until baseline exists), Post-Processor (until plateau)
+   PASS Security, DevOps, UX
+5. Architect: V1=LightGBM with raw features → V2=Feature engineered → V3=Stacked ensemble
+6. Implement V1, submit as safety net
+7. Feature engineering sprint, track each experiment
+8. Ensemble, post-process, submit best
+9. Checkpoint progress throughout
 ```
 
-### Step 4.2: Optimize by Priority
+### Example 2: Codeforces Problem
+```
+User: "Solve this: Given N integers, find longest subsequence where adjacent differ by at most K."
 
-Work through gaps in order of (weight × probability_of_improvement / effort).
-The Performance Engineer handles algorithmic optimization. The Lead Developer
-handles code quality improvements. The Data Scientist handles model tuning.
+Actions:
+1. Parse: N≤10^5, K≤10^9 → need O(N log N)
+2. War Room: ACTIVATE Architect, Developer, Tester, Code Auditor
+   DEFER Performance (until TLE), PASS Data Scientist, ML Engineer, External Data
+3. Architect: V1=O(N²) DP → V2=O(N log N) with segment tree/sorted container
+4. Tester: Write tests from samples + edge cases (N=1, all equal, sorted, reverse)
+5. Implement V1, verify samples pass
+6. Code Auditor: Check complexity, verify N=10^5 fits in time limit
+7. If TLE: activate Performance Engineer, optimize to V2
+8. Submit after all tests pass
+```
 
-### Step 4.3: Stress Testing
+### Example 3: Hackathon (24-hour)
+```
+User: "We're in a 24-hour hackathon building an AI sustainability tracker."
 
-Run the solution against:
-- Maximum size inputs
-- Adversarial inputs (designed to break common approaches)
-- Random inputs (fuzzing)
-- Time the execution and compare against limits
+Actions:
+1. Competition PRD: Judging criteria (Innovation 30%, Execution 30%, Impact 20%, Demo 20%)
+2. War Room: ACTIVATE ALL except Security/CTF-specific agents
+3. Architect: FastAPI + React + Supabase + Claude API
+4. Developer: Core feature by hour 6, polish by hour 10
+5. Presentation Engine: Slides + live demo + README by hour 12
+6. Code Auditor: Verify deployment works, no crashes during demo
+7. Submit 1 hour early with backup demo video
+```
 
----
+## Troubleshooting
 
-## Phase 5: Submission Preparation
+### Skill doesn't trigger
+**Cause**: Query doesn't match trigger phrases.
+**Solution**: Explicitly say "Use the competitive-dominator skill" or include keywords like
+"competition", "challenge", "hackathon", "leaderboard", "scoring".
 
-### Step 5.1: Final Review Circuit
+### Context getting too long
+**Cause**: Too many agent files loaded simultaneously.
+**Solution**: The War Room Commander uses progressive disclosure — only load agent
+files when that agent is ACTIVATED. Defer/Pass agents to save context.
+Run `python scripts/experiment_tracker.py checkpoint` to save state, then
+ask Claude to summarize and continue in a fresh context.
 
-Every active agent reviews the solution one final time:
-1. **Code Reviewer**: Clean code, no dead code, consistent style
-2. **Test Engineer**: All tests pass, coverage is comprehensive
-3. **Security Auditor**: No vulnerabilities, safe data handling
-4. **Performance Engineer**: Within all limits with safety margin
-5. **Technical Writer**: README, comments, documentation complete
-6. **Chief Product Manager**: Every scoring criterion addressed
+### Memory lost after compaction
+**Cause**: Long session caused context compaction.
+**Solution**: The memory persistence framework (`frameworks/memory-persistence.md`)
+produces checkpoint blocks. Paste the last checkpoint into a new conversation
+and say "Continue from this checkpoint." All progress, decisions, and failed
+experiments are preserved.
 
-### Step 5.2: Package the Submission
+### Script errors
+**Cause**: Scripts require Python 3.8+.
+**Solution**: All 7 scripts use stdlib only (zero external dependencies).
+Verify: `python scripts/challenge_state.py --help` should show usage.
+If Python isn't available, the agent instructions still work — scripts are
+optional accelerators, not requirements.
 
-Read `references/submission-checklist.md` for platform-specific packaging.
-Common steps:
-- Remove all debug/test code from submission files (keep tests separate if allowed)
-- Verify exact file naming and directory structure required
-- Create submission archive in required format
-- Run the solution ONE MORE TIME from a clean state to verify
+### Code Auditor finds issues
+**Cause**: Code has bugs, complexity issues, or style problems.
+**Solution**: Code Auditor auto-fixes issues in place and adds regression tests.
+If a fix is non-trivial, it flags the issue and proposes the fix for human review.
+Always re-run ALL tests after any auto-fix.
 
-### Step 5.3: Documentation
+### Submission wasted on bad code
+**Cause**: Submitted without proper verification.
+**Solution**: Always run the triple gate before submitting:
+1. Code Auditor: `APPROVED` status required
+2. Tester: All sample + edge + stress tests pass
+3. Submission Strategist: Confirms this is worth a submission slot
 
-Even if not scored, always include:
-- `README.md` with approach description, setup instructions, usage
-- Architecture diagram (text-based is fine)
-- Performance benchmarks
-- Known limitations and future improvements
+## Performance Notes
 
----
-
-## Phase 6: Post-Submission
-
-### Step 6.1: Record Learnings
-
-Update the Challenge State Document with:
-- Final submission details
-- What worked well
-- What could be improved
-- Patterns to reuse in future challenges
-
----
-
-## Working with AI/ML Challenges
-
-For challenges involving AI/ML, read `references/ml-playbook.md` for detailed strategies covering:
-- Data exploration and preprocessing pipelines
-- Feature engineering techniques by domain
-- Model selection frameworks
-- Hyperparameter optimization strategies
-- Ensemble methods
-- LLM integration patterns (RAG, fine-tuning, prompt engineering)
-- Evaluation metric optimization
-- Reproducibility best practices
-
----
-
-## Working with Web/App Challenges
-
-For challenges involving building web applications or APIs, read `references/web-playbook.md` for:
-- Full-stack architecture patterns
-- API design best practices
-- Frontend optimization
-- Database design
-- Authentication and authorization
-- Deployment strategies
-
----
-
-## Memory Preservation Protocol
-
-To prevent context loss during long sessions:
-
-1. **Always maintain `CHALLENGE_STATE.md`** — update after every phase
-2. **Log all decisions** — with reasoning, in the Decision Log
-3. **Save progress incrementally** — commit working code after each module
-4. **Use structured TODO comments** — `# TODO(agent): description` format
-5. **Checkpoint before complex operations** — save state before risky changes
-
-If Claude's context is getting long, proactively suggest saving the current state
-and summarizing progress before continuing.
-
----
-
-## Quick Reference: Common Challenge Platforms
-
-| Platform | Typical Format | Key Gotcha |
-|----------|---------------|------------|
-| Kaggle | Notebook or script + CSV output | Exact column names and order matter |
-| HackerRank | Function signature provided | Don't modify the provided template |
-| LeetCode | Function signature provided | Edge cases in hidden test cases |
-| Codeforces | stdin/stdout | Strict time limits, use fast I/O |
-| Topcoder | Class method signature | Return type must be exact |
-| DevPost/Hackathons | Full project | Judging criteria vary wildly — READ THEM |
-| CTF | Flag format specific | `flag{...}` format is sacred |
-| AI/ML Competitions | Model + predictions | Submission format is king |
-
----
-
-## How to Invoke This Skill
-
-The user can say things like:
-- "I'm entering a Kaggle competition about X — help me win"
-- "Here's a coding challenge, solve it"
-- "Build a hackathon submission for [challenge description]"
-- "Help me with this competitive programming problem"
-- "I need to submit a solution for [platform] by [deadline]"
-
-Claude will then:
-1. Create the Challenge State Document
-2. Classify the challenge type
-3. Deploy the agent team
-4. Execute Phases 0–5 systematically
-5. Deliver a production-grade, fully tested submission
+- Take your time with each phase. Quality over speed.
+- Do not skip validation steps, even under time pressure.
+- Read the full competition spec before writing any code.
+- The biggest competition wins come from UNDERSTANDING THE PROBLEM, not clever code.

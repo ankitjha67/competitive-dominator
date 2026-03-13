@@ -1,151 +1,134 @@
 # ML Competition Playbook
 
-## The Winning Framework (in order)
+## The Winning Framework
 
-### Week 1 Strategy: Understand & Baseline
-1. **Read everything** — rules, evaluation, forums, data description, kernel/notebook examples
-2. **EDA** — distributions, correlations, missing patterns, target analysis
-3. **Build a robust CV scheme** — this is your compass; without it you're guessing
-4. **Simple baseline** — submit linear/LightGBM with minimal features
-5. **Understand the metric** — how does it penalize errors? What does the optimal solution look like?
-
-### Week 2 Strategy: Feature Engineering Sprint
-6. **Domain feature engineering** — the biggest lever in most competitions
-7. **Automated feature generation** — interactions, aggregations, embeddings
-8. **Feature selection** — remove noise, keep signal (permutation importance, null importance)
-9. **Data augmentation** — for CV/NLP tasks, synthetic minority oversampling for tabular
-
-### Week 3 Strategy: Model Tuning & Diversity
-10. **Hyperparameter tuning** — Optuna/HyperOpt on CV, not public LB
-11. **Architecture search** — different model families for ensemble diversity
-12. **Stacking** — out-of-fold predictions as meta-features
-13. **Pseudo-labeling** — use confident test predictions as additional training data (carefully)
-
-### Week 4 Strategy: Ensemble & Submit
-14. **Final ensemble** — blend top diverse models
-15. **Threshold optimization** — for classification metrics with thresholds
-16. **Submission sanity checks** — format, size, no NaN/Inf, correct IDs
-17. **Select final submissions** — one safe (best CV), one risky (best public LB)
-
----
-
-## LLM-Specific Competition Strategies
-
-### Prompt Engineering Competitions
-- **System Prompt Design:** Role → Context → Task → Format → Constraints → Examples
-- **Few-Shot Selection:** Choose examples that cover the diversity of the task
-- **Chain of Thought:** "Let's think step by step" still works remarkably well
-- **Self-Consistency:** Generate multiple responses, take majority vote
-- **Structured Output:** JSON mode with schema validation
-- **Temperature:** Low (0.0-0.3) for factual, medium (0.5-0.7) for creative
-
-### RAG Competition Strategies
-- **Chunking:** Semantic chunking > fixed-size; overlap 10-20%
-- **Embedding Models:** sentence-transformers/all-MiniLM-L6-v2 is fast; text-embedding-3-large is better
-- **Retrieval:** Hybrid (BM25 + dense) > pure dense > pure sparse
-- **Reranking:** Cross-encoder reranking of top-K retrieved chunks
-- **Context Window:** Pack as much relevant context as model allows
-- **Evaluation:** Faithfulness, relevance, and answer correctness separately
-
-### Fine-Tuning Competition Strategies
-- **Data Quality > Quantity:** 1000 high-quality examples > 10000 noisy ones
-- **LoRA/QLoRA:** Parameter-efficient fine-tuning for limited compute
-- **Learning Rate:** 1e-5 to 5e-5 for full fine-tuning; 1e-4 to 3e-4 for LoRA
-- **Evaluation:** Always held-out test set, report multiple metrics
-- **Merging:** Merge LoRA weights for faster inference
-
----
-
-## Competition-Winning Code Patterns
-
-### Reproducible Experiment Tracking
-```python
-import json
-from datetime import datetime
-from pathlib import Path
-
-class ExperimentTracker:
-    def __init__(self, name: str):
-        self.name = name
-        self.timestamp = datetime.now().isoformat()
-        self.config = {}
-        self.metrics = {}
-        self.log_dir = Path(f"experiments/{name}_{self.timestamp[:10]}")
-        self.log_dir.mkdir(parents=True, exist_ok=True)
-    
-    def log_config(self, config: dict):
-        self.config = config
-        (self.log_dir / "config.json").write_text(json.dumps(config, indent=2))
-    
-    def log_metrics(self, metrics: dict):
-        self.metrics.update(metrics)
-        (self.log_dir / "metrics.json").write_text(json.dumps(self.metrics, indent=2))
-    
-    def log_cv_results(self, fold_scores: list):
-        import numpy as np
-        self.metrics["cv_mean"] = float(np.mean(fold_scores))
-        self.metrics["cv_std"] = float(np.std(fold_scores))
-        self.metrics["cv_folds"] = fold_scores
-        self.log_metrics(self.metrics)
+### Phase 1: Foundation (Day 1-2)
+```
+1. Read EVERYTHING: Rules, evaluation metric, forums, FAQ, data description
+2. EDA: Distributions, correlations, missing patterns, target analysis, train/test shift
+3. Build robust CV: This is your COMPASS — without it you're guessing
+4. Simple baseline: Linear model or LightGBM with raw features → submit
+5. Understand the metric: How does it penalize errors? What does optimal look like?
 ```
 
-### Robust Cross-Validation
+### Phase 2: Feature Engineering (Day 3-7)
+```
+6. Domain feature engineering: The single biggest lever in most competitions
+7. Automated feature generation: Interactions, aggregations, embeddings
+8. Feature selection: Remove noise (permutation importance, null importance test)
+9. Handle missing values strategically: Not just fillna(0) — understand WHY missing
+10. Data augmentation: For CV/NLP, synthetic oversampling for tabular
+```
+
+### Phase 3: Modeling (Day 8-12)
+```
+11. Hyperparameter tuning: Optuna on CV, NOT public LB
+12. Multiple model families: LightGBM + XGBoost + CatBoost minimum
+13. Neural networks: Only if data is large enough AND features are complex
+14. Stacking: Out-of-fold predictions as meta-features
+15. Pseudo-labeling: Confident test predictions as additional training (carefully)
+```
+
+### Phase 4: Ensemble & Submit (Day 13-14)
+```
+16. Final ensemble: Blend top diverse models
+17. Threshold optimization: For classification metrics with thresholds (F1, etc.)
+18. Submission sanity: Format, size, no NaN/Inf, correct IDs, correct column names
+19. Final selections: 1 safe (best CV), 1 risky (best LB)
+```
+
+## Cross-Validation Patterns
+
 ```python
 from sklearn.model_selection import StratifiedKFold, GroupKFold, TimeSeriesSplit
-import numpy as np
 
-def get_cv_strategy(task_type: str, n_splits: int = 5):
-    """Select CV strategy based on task type."""
-    strategies = {
-        "classification": StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42),
-        "grouped": GroupKFold(n_splits=n_splits),
-        "timeseries": TimeSeriesSplit(n_splits=n_splits),
-    }
-    return strategies.get(task_type, StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42))
+def get_cv(task_type, n_splits=5):
+    """Select CV strategy. THE most important decision in ML competitions."""
+    if task_type == "classification":
+        return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
+    elif task_type == "grouped":
+        return GroupKFold(n_splits=n_splits)
+    elif task_type == "timeseries":
+        return TimeSeriesSplit(n_splits=n_splits)
+    elif task_type == "regression":
+        from sklearn.model_selection import KFold
+        return KFold(n_splits=n_splits, shuffle=True, random_state=42)
+    else:
+        return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
 ```
 
-### Ensemble Blending
+## Ensemble Weight Optimization
+
 ```python
 import numpy as np
 from scipy.optimize import minimize
 
-def optimize_ensemble_weights(predictions: list, true_labels, metric_fn):
+def optimize_weights(predictions_list, true_labels, metric_fn, higher_is_better=True):
     """Find optimal blending weights for ensemble."""
-    n_models = len(predictions)
+    n_models = len(predictions_list)
     
     def objective(weights):
-        blended = sum(w * p for w, p in zip(weights, predictions))
-        return -metric_fn(true_labels, blended)  # negative because we minimize
+        blended = sum(w * p for w, p in zip(weights, predictions_list))
+        score = metric_fn(true_labels, blended)
+        return -score if higher_is_better else score
     
     constraints = {"type": "eq", "fun": lambda w: np.sum(w) - 1.0}
     bounds = [(0, 1)] * n_models
     initial = [1.0 / n_models] * n_models
     
     result = minimize(objective, initial, method="SLSQP", bounds=bounds, constraints=constraints)
+    
+    print(f"Optimal weights: {[f'{w:.3f}' for w in result.x]}")
+    print(f"Ensemble score: {-result.fun if higher_is_better else result.fun:.6f}")
     return result.x
 ```
 
----
+## LLM Competition Strategies
+
+```
+PROMPT ENGINEERING:
+- System: Role → Context → Constraints → Output format
+- Few-shot: 3-5 diverse examples covering edge cases
+- Chain-of-thought: "Think step by step" + structured reasoning
+- Self-consistency: Generate 5 responses, take majority vote
+- Temperature: 0.0-0.2 for factual, 0.5-0.7 for creative
+
+RAG PIPELINE:
+- Chunking: Semantic (by paragraph/section) > fixed-size. 10-20% overlap.
+- Embedding: text-embedding-3-small (fast) or text-embedding-3-large (better)
+- Retrieval: Hybrid BM25 + dense > pure dense > pure sparse
+- Reranking: Cross-encoder reranking of top-K (significant quality boost)
+- Evaluation: Measure faithfulness, relevance, answer correctness separately
+
+FINE-TUNING:
+- Data quality > quantity: 1000 great examples > 10000 noisy
+- LoRA/QLoRA for limited compute (4-bit quantization + LoRA = fits on consumer GPU)
+- Learning rate: 1e-5 to 5e-5 (full), 1e-4 to 3e-4 (LoRA)
+- Always evaluate on held-out test set, report multiple metrics
+```
 
 ## Platform-Specific Tips
 
-### Kaggle
-- Notebooks have 9-hour GPU / 12-hour CPU runtime limits
-- Internet must be disabled for submissions in many competitions
-- Use kaggle datasets to pre-upload large files
-- Two submissions per day for most competitions — use them wisely
-- Private leaderboard uses different data split — trust your CV
+```
+KAGGLE:
+- Notebooks: 9hr GPU / 12hr CPU runtime limit
+- Internet disabled for submissions in many competitions
+- Two submissions per day — use wisely
+- Private LB uses DIFFERENT data split — trust your CV
+- Public notebooks are goldmines for ideas (but don't copy — improve)
 
-### Kaggle Environment
-```python
-import os
+KAGGLE ENVIRONMENT:
 IS_KAGGLE = os.path.exists("/kaggle/input")
 DATA_DIR = "/kaggle/input" if IS_KAGGLE else "./data"
 OUTPUT_DIR = "/kaggle/working" if IS_KAGGLE else "./output"
 ```
 
-### HuggingFace Competitions
-- Use the datasets library for efficient data loading
-- Trainer API for standardized training loops
-- Push models to Hub for sharing and reproducibility
-- Use accelerate for multi-GPU training
+## Reproducibility Checklist
+```
+□ requirements.txt with exact versions (pip freeze > requirements.txt)
+□ config.yaml with all hyperparameters
+□ train.py with fixed random seeds EVERYWHERE
+□ predict.py for inference
+□ README.md with reproduction steps
+□ Same seeds: random.seed(42), np.random.seed(42), torch.manual_seed(42)
+```
